@@ -29,22 +29,33 @@ for (const dir of Object.values(STORAGE_DIRS)) {
 }
 
 const DEFAULT_BAPTISM_SLOT_HOURS = [9, 10, 11];
+const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+const asyncHandler = (handler) => (req, res, next) => {
+  Promise.resolve(handler(req, res, next)).catch(next);
+};
 
 const normalizeName = (value) => value.trim().replace(/\s+/g, ' ');
 
-const splitName = (fullName) => {
-  const cleaned = normalizeName(fullName);
-  const parts = cleaned.split(' ');
-  if (parts.length === 1) {
-    return { firstName: cleaned, lastName: cleaned, fullName: cleaned };
-  }
-  const lastName = parts.pop();
-  return { firstName: parts.join(' '), lastName, fullName: cleaned };
+const parseDateOnly = (value) => {
+  if (!value || !DATE_ONLY_REGEX.test(value)) return null;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  return Number.isNaN(date.getTime()) ? null : date;
 };
 
-const parseDateOnly = (value) => {
-  const [year, month, day] = value.split('-').map(Number);
-  return new Date(year, month - 1, day);
+const requireDateQuery = (req, res) => {
+  const dateValue = req.query.date?.toString();
+  if (!dateValue) {
+    res.status(400).json({ error: 'date is required (YYYY-MM-DD)' });
+    return null;
+  }
+  const parsed = parseDateOnly(dateValue);
+  if (!parsed) {
+    res.status(400).json({ error: 'date must be YYYY-MM-DD' });
+    return null;
+  }
+  return parsed;
 };
 
 const dayBounds = (date) => {
@@ -122,11 +133,11 @@ const ensureBaptismSlots = async (date) => {
   });
 };
 
-app.get('/api/health', async (_req, res) => {
+app.get('/api/health', asyncHandler(async (_req, res) => {
   res.json({ ok: true, timestamp: new Date().toISOString() });
-});
+}));
 
-app.get('/api/profiles/search', async (req, res) => {
+app.get('/api/profiles/search', asyncHandler(async (req, res) => {
   const name = req.query.name?.toString() || '';
   if (!name.trim()) {
     return res.json([]);
@@ -140,14 +151,11 @@ app.get('/api/profiles/search', async (req, res) => {
     take: 20
   });
   res.json(results);
-});
+}));
 
-app.get('/api/baptism/slots', async (req, res) => {
-  const dateValue = req.query.date?.toString();
-  if (!dateValue) {
-    return res.status(400).json({ error: 'date is required (YYYY-MM-DD)' });
-  }
-  const day = parseDateOnly(dateValue);
+app.get('/api/baptism/slots', asyncHandler(async (req, res) => {
+  const day = requireDateQuery(req, res);
+  if (!day) return;
   const slots = await ensureBaptismSlots(day);
   const withCounts = await Promise.all(
     slots.map(async (slot) => {
@@ -158,9 +166,9 @@ app.get('/api/baptism/slots', async (req, res) => {
     })
   );
   res.json(withCounts);
-});
+}));
 
-app.post('/api/baptism/slots/reserve', async (req, res) => {
+app.post('/api/baptism/slots/reserve', asyncHandler(async (req, res) => {
   const schema = z.object({
     slotId: z.string(),
     childName: z.string().min(2)
@@ -186,9 +194,9 @@ app.post('/api/baptism/slots/reserve', async (req, res) => {
     }
   });
   res.json(reservation);
-});
+}));
 
-app.post('/api/baptism/prejordan/attend', async (req, res) => {
+app.post('/api/baptism/prejordan/attend', asyncHandler(async (req, res) => {
   const schema = z.object({ reservationId: z.string() });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -199,9 +207,9 @@ app.post('/api/baptism/prejordan/attend', async (req, res) => {
     data: { attendedPreJordan: true, status: 'RESERVED' }
   });
   res.json(reservation);
-});
+}));
 
-app.get('/api/baptism/form/:id', async (req, res) => {
+app.get('/api/baptism/form/:id', asyncHandler(async (req, res) => {
   const reservation = await prisma.baptismReservation.findUnique({
     where: { id: req.params.id },
     include: { slot: true }
@@ -213,9 +221,9 @@ app.get('/api/baptism/form/:id', async (req, res) => {
     return res.status(403).json({ error: 'Pre-Jordan not attended' });
   }
   res.json(reservation);
-});
+}));
 
-app.post('/api/baptism/record/seal', async (req, res) => {
+app.post('/api/baptism/record/seal', asyncHandler(async (req, res) => {
   const schema = z.object({
     reservationId: z.string(),
     child: z.object({
@@ -305,9 +313,9 @@ app.post('/api/baptism/record/seal', async (req, res) => {
   });
 
   res.json({ record: updated, certificatePath: certPath });
-});
+}));
 
-app.post('/api/marriage/application', async (req, res) => {
+app.post('/api/marriage/application', asyncHandler(async (req, res) => {
   const schema = z.object({
     groom: z.object({
       id: z.string().optional(),
@@ -369,9 +377,9 @@ app.post('/api/marriage/application', async (req, res) => {
   });
 
   res.json(application);
-});
+}));
 
-app.post('/api/marriage/impediment-check', async (req, res) => {
+app.post('/api/marriage/impediment-check', asyncHandler(async (req, res) => {
   const schema = z.object({ groomId: z.string(), brideId: z.string() });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -399,9 +407,9 @@ app.post('/api/marriage/impediment-check', async (req, res) => {
     reasons.push('Family tree linkage detected');
   }
   res.json({ warning: reasons.length > 0, reasons });
-});
+}));
 
-app.post('/api/marriage/banns', async (req, res) => {
+app.post('/api/marriage/banns', asyncHandler(async (req, res) => {
   const schema = z.object({ applicationId: z.string() });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -429,9 +437,9 @@ app.post('/api/marriage/banns', async (req, res) => {
     data: { bannsPostedAt, bannsEligibleAt, bannsPdfPath: bannsPath }
   });
   res.json(updated);
-});
+}));
 
-app.post('/api/marriage/record/seal', async (req, res) => {
+app.post('/api/marriage/record/seal', asyncHandler(async (req, res) => {
   const schema = z.object({
     applicationId: z.string(),
     witnessOne: z.string().min(1),
@@ -508,9 +516,9 @@ app.post('/api/marriage/record/seal', async (req, res) => {
   }
 
   res.json({ record, notices });
-});
+}));
 
-app.post('/api/intentions', async (req, res) => {
+app.post('/api/intentions', asyncHandler(async (req, res) => {
   const schema = z.object({
     name: z.string().min(1),
     type: z.enum(['THANKSGIVING', 'SOUL', 'HEALING']),
@@ -530,28 +538,22 @@ app.post('/api/intentions', async (req, res) => {
     }
   });
   res.json(intention);
-});
+}));
 
-app.get('/api/intentions', async (req, res) => {
-  const dateValue = req.query.date?.toString();
-  if (!dateValue) {
-    return res.status(400).json({ error: 'date is required (YYYY-MM-DD)' });
-  }
-  const day = parseDateOnly(dateValue);
+app.get('/api/intentions', asyncHandler(async (req, res) => {
+  const day = requireDateQuery(req, res);
+  if (!day) return;
   const { start, end } = dayBounds(day);
   const intentions = await prisma.massIntention.findMany({
     where: { scheduledAt: { gte: start, lte: end } },
     orderBy: { scheduledAt: 'asc' }
   });
   res.json(intentions);
-});
+}));
 
-app.get('/api/intentions/summary', async (req, res) => {
-  const dateValue = req.query.date?.toString();
-  if (!dateValue) {
-    return res.status(400).json({ error: 'date is required (YYYY-MM-DD)' });
-  }
-  const day = parseDateOnly(dateValue);
+app.get('/api/intentions/summary', asyncHandler(async (req, res) => {
+  const day = requireDateQuery(req, res);
+  if (!day) return;
   const { start, end } = dayBounds(day);
   const intentions = await prisma.massIntention.findMany({
     where: { scheduledAt: { gte: start, lte: end } }
@@ -569,28 +571,23 @@ app.get('/api/intentions/summary', async (req, res) => {
     };
   });
   res.json(grouped);
-});
+}));
 
-app.get('/api/intentions/stipend', async (req, res) => {
-  const dateValue = req.query.date?.toString();
-  if (!dateValue) {
-    return res.status(400).json({ error: 'date is required (YYYY-MM-DD)' });
-  }
-  const day = parseDateOnly(dateValue);
+app.get('/api/intentions/stipend', asyncHandler(async (req, res) => {
+  const day = requireDateQuery(req, res);
+  if (!day) return;
   const { start, end } = dayBounds(day);
   const intentions = await prisma.massIntention.findMany({
     where: { scheduledAt: { gte: start, lte: end } }
   });
   const total = intentions.reduce((sum, item) => sum + (item.stipendAmount || 0), 0);
   res.json({ total });
-});
+}));
 
-app.get('/api/intentions/altar-print', async (req, res) => {
+app.get('/api/intentions/altar-print', asyncHandler(async (req, res) => {
   const dateValue = req.query.date?.toString();
-  if (!dateValue) {
-    return res.status(400).json({ error: 'date is required (YYYY-MM-DD)' });
-  }
-  const day = parseDateOnly(dateValue);
+  const day = requireDateQuery(req, res);
+  if (!day) return;
   const { start, end } = dayBounds(day);
   const intentions = await prisma.massIntention.findMany({
     where: { scheduledAt: { gte: start, lte: end } }
@@ -613,9 +610,9 @@ app.get('/api/intentions/altar-print', async (req, res) => {
   const altarPath = path.join(STORAGE_DIRS.altar, `altar_${dateValue}.pdf`);
   await createPdf(altarPath, `Altar Copy - ${dateValue}`, lines.filter(Boolean));
   res.json({ altarPath });
-});
+}));
 
-app.post('/api/funeral/record', async (req, res) => {
+app.post('/api/funeral/record', asyncHandler(async (req, res) => {
   const schema = z.object({
     personId: z.string(),
     deathCertificateRef: z.string().optional(),
@@ -650,7 +647,7 @@ app.post('/api/funeral/record', async (req, res) => {
     }
   });
   res.json(funeral);
-});
+}));
 
 app.get('/api/files/:category/:filename', (req, res) => {
   const { category, filename } = req.params;
@@ -658,11 +655,26 @@ app.get('/api/files/:category/:filename', (req, res) => {
   if (!baseDir) {
     return res.status(404).json({ error: 'Category not found' });
   }
-  const filePath = path.join(baseDir, filename);
+  const safeName = path.basename(filename);
+  if (safeName !== filename) {
+    return res.status(400).json({ error: 'Invalid filename' });
+  }
+  const filePath = path.resolve(baseDir, safeName);
+  if (!filePath.startsWith(`${baseDir}${path.sep}`)) {
+    return res.status(400).json({ error: 'Invalid filename' });
+  }
   if (!fs.existsSync(filePath)) {
     return res.status(404).json({ error: 'File not found' });
   }
   res.sendFile(filePath);
+});
+
+app.use((err, _req, res, _next) => {
+  console.error(err);
+  if (res.headersSent) return;
+  const status = err.statusCode || err.status || 500;
+  const message = status >= 500 ? 'Internal server error' : err.message || 'Request failed';
+  res.status(status).json({ error: message });
 });
 
 app.listen(PORT, () => {

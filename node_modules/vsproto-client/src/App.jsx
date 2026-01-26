@@ -10,6 +10,24 @@ const ROUTES = new Set([
   'forms'
 ]);
 
+const BRAND_SHORT = 'BASTA SIMBAHAN TO';
+const BRAND_LONG = 'THE ROMAN CATHOLIC CHURCH\nESPOUSAL OF MARY AND JOSEPH MISSION STATION';
+
+const SIDEBAR_ITEMS = [
+  { key: 'dashboard', label: 'Dashboard', icon: 'dashboard', route: 'dashboard' },
+  { key: 'registry', label: 'Registry Books', icon: 'registry', route: 'registry' },
+  { key: 'baptism', label: 'Baptisms', icon: 'baptism', route: 'baptism' },
+  { key: 'marriage', label: 'Marriages', icon: 'marriage', route: 'marriage' },
+  { key: 'forms', label: 'Forms', icon: 'forms', route: 'forms' },
+  { key: 'intentions', label: 'Mass Intentions', icon: 'intentions', route: null, disabled: true },
+  { key: 'settings', label: 'Settings', icon: 'settings', route: null, disabled: true }
+];
+
+const buildSidebarItems = (activeKey) => SIDEBAR_ITEMS.map((item) => ({
+  ...item,
+  active: item.key === activeKey
+}));
+
 const getRouteFromHash = () => {
   const hash = window.location.hash.replace('#', '');
   return ROUTES.has(hash) ? hash : 'login';
@@ -26,9 +44,178 @@ const useHashRoute = () => {
 
   const navigate = (next) => {
     window.location.hash = next;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return [route, navigate];
+};
+
+const iconBase = (children, size, className) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={['icon', className].filter(Boolean).join(' ')}
+    aria-hidden="true"
+    focusable="false"
+  >
+    {children}
+  </svg>
+);
+
+const ICONS = {
+  dashboard: (size, className) => iconBase(
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+    </>,
+    size,
+    className
+  ),
+  registry: (size, className) => iconBase(
+    <>
+      <path d="M4 19a2 2 0 0 1 2-2h12" />
+      <path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z" />
+      <path d="M8 7h6" />
+    </>,
+    size,
+    className
+  ),
+  baptism: (size, className) => iconBase(
+    <path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z" />,
+    size,
+    className
+  ),
+  marriage: (size, className) => iconBase(
+    <>
+      <circle cx="9" cy="15" r="4" />
+      <circle cx="15" cy="9" r="4" />
+    </>,
+    size,
+    className
+  ),
+  forms: (size, className) => iconBase(
+    <>
+      <path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
+      <path d="M14 3v5h5" />
+      <path d="M9 13h6" />
+      <path d="M9 17h6" />
+    </>,
+    size,
+    className
+  ),
+  intentions: (size, className) => iconBase(
+    <path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z" />,
+    size,
+    className
+  ),
+  settings: (size, className) => iconBase(
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1 1 0 0 0 .2 1.1l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1 1 0 0 0-1.1-.2 1 1 0 0 0-.6.9V20a2 2 0 0 1-4 0v-.2a1 1 0 0 0-.6-.9 1 1 0 0 0-1.1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1 1 0 0 0 .2-1.1 1 1 0 0 0-.9-.6H4a2 2 0 0 1 0-4h.2a1 1 0 0 0 .9-.6 1 1 0 0 0-.2-1.1l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1 1 0 0 0 1.1.2 1 1 0 0 0 .6-.9V4a2 2 0 1 1 4 0v.2a1 1 0 0 0 .6.9 1 1 0 0 0 1.1-.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1 1 0 0 0-.2 1.1 1 1 0 0 0 .9.6H20a2 2 0 0 1 0 4h-.2a1 1 0 0 0-.9.6z" />
+    </>,
+    size,
+    className
+  ),
+  logout: (size, className) => iconBase(
+    <>
+      <path d="M15 12H4" />
+      <path d="M10 7l-5 5 5 5" />
+      <path d="M20 5h-3a2 2 0 0 0-2 2v1" />
+      <path d="M15 16v1a2 2 0 0 0 2 2h3" />
+    </>,
+    size,
+    className
+  ),
+  communion: (size, className) => iconBase(
+    <>
+      <path d="M8 3h8v2a4 4 0 0 1-8 0V3z" />
+      <path d="M12 9v5" />
+      <path d="M9 20h6" />
+      <path d="M10 14h4" />
+    </>,
+    size,
+    className
+  ),
+  confirmation: (size, className) => iconBase(
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M8 12l4 9 4-9" />
+    </>,
+    size,
+    className
+  ),
+  burial: (size, className) => iconBase(
+    <>
+      <path d="M12 3v18" />
+      <path d="M8 7h8" />
+    </>,
+    size,
+    className
+  ),
+  church: (size, className) => iconBase(
+    <>
+      <path d="M12 3v6" />
+      <path d="M9 6h6" />
+      <path d="M5 10l7-4 7 4v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" />
+      <path d="M10 21v-5a2 2 0 0 1 4 0v5" />
+    </>,
+    size,
+    className
+  ),
+  seal: (size, className) => iconBase(
+    <>
+      <circle cx="12" cy="12" r="5" />
+      <path d="M12 3v4" />
+      <path d="M12 17v4" />
+      <path d="M3 12h4" />
+      <path d="M17 12h4" />
+    </>,
+    size,
+    className
+  ),
+  check: (size, className) => iconBase(
+    <path d="M5 13l4 4 10-10" />,
+    size,
+    className
+  ),
+  pending: (size, className) => iconBase(
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v4l3 2" />
+    </>,
+    size,
+    className
+  ),
+  print: (size, className) => iconBase(
+    <>
+      <path d="M7 9V3h10v6" />
+      <rect x="6" y="13" width="12" height="8" rx="1" />
+      <path d="M6 12H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-1" />
+    </>,
+    size,
+    className
+  ),
+  edit: (size, className) => iconBase(
+    <>
+      <path d="M12 20h9" />
+      <path d="M16 3l5 5-12 12-5 1 1-5z" />
+    </>,
+    size,
+    className
+  )
+};
+
+const Icon = ({ name, size = 18, className }) => {
+  const render = ICONS[name];
+  return render ? render(size, className) : null;
 };
 
 const App = () => {
@@ -63,11 +250,12 @@ const LoginPage = ({ onLogin }) => {
 
   return (
     <div className="page login-page">
-      <div className="background-cross">†</div>
+      <div className="background-cross">+</div>
       <div className="login-card">
         <div className="login-card-header">
-          <div className="church-icon">⛪</div>
-          <div className="system-name">BASTA SIMBAHAN TO</div>
+          <div className="church-icon"><Icon name="church" size={40} /></div>
+          <div className="system-name">THE ROMAN CATHOLIC CHURCH
+ESPOUSAL OF MARY AND JOSEPH MISSION STATION</div>
           <div className="parish-subtitle">CHURCH</div>
         </div>
 
@@ -80,7 +268,7 @@ const LoginPage = ({ onLogin }) => {
 
             <div className="input-group">
               <label>Access Key</label>
-              <input type="password" placeholder="••••••••" required />
+              <input type="password" placeholder="********" required />
             </div>
 
             <button type="submit" className="btn-enter" disabled={submitting}>
@@ -94,10 +282,15 @@ const LoginPage = ({ onLogin }) => {
   );
 };
 
-const Sidebar = ({ brand, items }) => {
+const Sidebar = ({ brand, items, onLogout, onNavigate }) => {
   const brandText = typeof brand === 'string' ? brand : '';
   const brandLines = brandText.split('\n').filter(Boolean);
   const isMultiLine = brandLines.length > 1;
+  const handleItemClick = (event, item) => {
+    event.preventDefault();
+    if (item.disabled || !item.route) return;
+    if (onNavigate) onNavigate(item.route);
+  };
 
   return (
     <div className="sidebar">
@@ -110,21 +303,31 @@ const Sidebar = ({ brand, items }) => {
       </div>
       <div className="menu">
         {items.map((item) => (
-          <a
+          <button
             key={item.label}
-            href={item.route ? `#${item.route}` : '#'}
+            type="button"
             className={`menu-item ${item.active ? 'active' : ''} ${item.disabled ? 'disabled' : ''}`}
-            onClick={(event) => {
-              if (!item.route) {
-                event.preventDefault();
-              }
-            }}
+            onClick={(event) => handleItemClick(event, item)}
+            disabled={Boolean(item.disabled)}
+            aria-disabled={item.disabled ? 'true' : 'false'}
           >
-            <i>{item.icon}</i>
+            <span className="menu-icon">
+              {item.icon ? <Icon name={item.icon} /> : null}
+            </span>
             {item.label}
-          </a>
+          </button>
         ))}
       </div>
+      {onLogout && (
+        <div className="sidebar-footer">
+          <button type="button" className="menu-item logout-btn" onClick={onLogout}>
+            <span className="menu-icon">
+              <Icon name="logout" />
+            </span>
+            Logout
+          </button>
+        </div>
+      )}
     </div>
   );
 };
@@ -142,16 +345,10 @@ const DashboardPage = ({ onNavigate }) => {
   return (
     <div className={`page page-shell dashboard-page ${season}`}>
       <Sidebar
-        brand="BASTA SIMBAHAN TO"
-        items={[
-          { label: 'Dashboard', icon: '📊', route: 'dashboard', active: true },
-          { label: 'Registry Books', icon: '📖', route: 'registry' },
-          { label: 'Baptisms', icon: '💧', route: 'baptism' },
-          { label: 'Marriages', icon: '💍', route: 'marriage' },
-          { label: 'Forms', icon: '🧾', route: 'forms' },
-          { label: 'Mass Intentions', icon: '🙏', route: null, disabled: true },
-          { label: 'Settings', icon: '⚙️', route: null, disabled: true }
-        ]}
+        brand={BRAND_SHORT}
+        items={buildSidebarItems('dashboard')}
+        onNavigate={onNavigate}
+        onLogout={() => onNavigate('login')}
       />
 
       <div className="main-content">
@@ -175,7 +372,7 @@ const DashboardPage = ({ onNavigate }) => {
             <div className="stat-label">Weddings (This Month)</div>
           </div>
           <div className="stat-card">
-            <div className="stat-number">₱8,500</div>
+            <div className="stat-number">?8,500</div>
             <div className="stat-label">Stipends (Today)</div>
           </div>
           <div className="stat-card">
@@ -203,31 +400,31 @@ const DashboardPage = ({ onNavigate }) => {
             <div className="timeline-line" />
             <div className="timeline-nodes">
               <div className="node completed">
-                <span className="node-icon">💧</span>
+                <span className="node-icon"><Icon name="baptism" size={20} /></span>
                 <span className="node-name">Baptism</span>
                 <span className="node-date">Jan 12, 1995</span>
               </div>
 
               <div className="node completed">
-                <span className="node-icon">🍞</span>
+                <span className="node-icon"><Icon name="communion" size={20} /></span>
                 <span className="node-name">First Communion</span>
                 <span className="node-date">Apr 04, 2003</span>
               </div>
 
               <div className="node dashed">
-                <span className="node-icon">🕊️</span>
+                <span className="node-icon"><Icon name="confirmation" size={20} /></span>
                 <span className="node-name">Confirmation</span>
                 <span className="node-date">-- Missing --</span>
               </div>
 
               <button className="node link" onClick={() => onNavigate('marriage_details')}>
-                <span className="node-icon">💍</span>
+                <span className="node-icon"><Icon name="marriage" size={20} /></span>
                 <span className="node-name">Matrimony</span>
                 <span className="node-date">--</span>
               </button>
 
               <div className="node">
-                <span className="node-icon">⚰️</span>
+                <span className="node-icon"><Icon name="burial" size={20} /></span>
                 <span className="node-name">Burial</span>
                 <span className="node-date">--</span>
               </div>
@@ -286,7 +483,7 @@ const marriageData = [
   }
 ];
 
-const RegistryPage = () => {
+const RegistryPage = ({ onNavigate }) => {
   const [openBook, setOpenBook] = useState(null);
 
   const tableData = useMemo(() => {
@@ -298,16 +495,10 @@ const RegistryPage = () => {
   return (
     <div className="page page-shell registry-page">
       <Sidebar
-        brand="BASTA SIMBAHAN TO"
-        items={[
-          { label: 'Dashboard', icon: '📊', route: 'dashboard' },
-          { label: 'Registry Books', icon: '📖', route: 'registry', active: true },
-          { label: 'Baptisms', icon: '💧', route: 'baptism' },
-          { label: 'Marriages', icon: '💍', route: 'marriage' },
-          { label: 'Forms', icon: '🧾', route: 'forms' },
-          { label: 'Mass Intentions', icon: '🙏', route: null, disabled: true },
-          { label: 'Settings', icon: '⚙️', route: null, disabled: true }
-        ]}
+        brand={BRAND_SHORT}
+        items={buildSidebarItems('registry')}
+        onNavigate={onNavigate}
+        onLogout={() => onNavigate('login')}
       />
 
       <div className="main-content">
@@ -324,7 +515,7 @@ const RegistryPage = () => {
         {!openBook && (
           <div className="bookshelf-grid" id="bookshelf">
             <div className="book-card" onClick={() => setOpenBook('Baptism')}>
-              <div className="book-spine spine-baptism">💧</div>
+              <div className="book-spine spine-baptism"><Icon name="baptism" size={42} /></div>
               <div className="book-details">
                 <div className="book-title">Liber Baptismorum</div>
                 <div className="book-subtitle">Book of Baptisms</div>
@@ -334,7 +525,7 @@ const RegistryPage = () => {
             </div>
 
             <div className="book-card" onClick={() => setOpenBook('Confirmation')}>
-              <div className="book-spine spine-confirmation">🕊️</div>
+              <div className="book-spine spine-confirmation"><Icon name="confirmation" size={42} /></div>
               <div className="book-details">
                 <div className="book-title">Liber Confirmatorum</div>
                 <div className="book-subtitle">Book of Confirmations</div>
@@ -344,7 +535,7 @@ const RegistryPage = () => {
             </div>
 
             <div className="book-card" onClick={() => setOpenBook('Marriage')}>
-              <div className="book-spine spine-marriage">💍</div>
+              <div className="book-spine spine-marriage"><Icon name="marriage" size={42} /></div>
               <div className="book-details">
                 <div className="book-title">Liber Matrimoniorum</div>
                 <div className="book-subtitle">Book of Marriages</div>
@@ -354,7 +545,7 @@ const RegistryPage = () => {
             </div>
 
             <div className="book-card" onClick={() => setOpenBook('Death')}>
-              <div className="book-spine spine-death">⚰️</div>
+              <div className="book-spine spine-death"><Icon name="burial" size={42} /></div>
               <div className="book-details">
                 <div className="book-title">Liber Defunctorum</div>
                 <div className="book-subtitle">Book of Deaths</div>
@@ -368,7 +559,7 @@ const RegistryPage = () => {
         {openBook && (
           <div className="registry-view" id="registry-table-view">
             <div className="registry-toolbar">
-              <button className="back-btn" onClick={() => setOpenBook(null)}>← Back to Bookshelf</button>
+              <button className="back-btn" onClick={() => setOpenBook(null)}>? Back to Bookshelf</button>
               <div className="toolbar-actions">
                 <input type="text" placeholder="Search Book No. / Name..." />
                 <button className="btn-action">Filter Year</button>
@@ -406,8 +597,14 @@ const RegistryPage = () => {
                         {row.note || <span className="note-muted">No annotations</span>}
                       </td>
                       <td>
-                        <button className="btn-action">🖨️ Cert</button>
-                        <button className="btn-action">✏️ Edit</button>
+                        <button className="btn-action">
+                          <Icon name="print" size={14} className="btn-icon" />
+                          Print Cert
+                        </button>
+                        <button className="btn-action">
+                          <Icon name="edit" size={14} className="btn-icon" />
+                          Edit
+                        </button>
                       </td>
                     </tr>
                   ))
@@ -444,7 +641,7 @@ const baptismQueue = [
   }
 ];
 
-const BaptismPage = () => {
+const BaptismPage = ({ onNavigate }) => {
   const [activeId, setActiveId] = useState(1);
   const [childName, setChildName] = useState('James Reid');
   const [dob, setDob] = useState('2023-05-10');
@@ -462,7 +659,7 @@ const BaptismPage = () => {
     if (!seminarChecked) {
       setSeminarAlert(true);
       window.alert(
-        '⛔ CANONICAL ERROR:\n\nParents have not attended the Pre-Jordan Seminar.\n\nYou cannot inscribe this record until the seminar is completed.'
+        'CANONICAL ERROR:\n\nParents have not attended the Pre-Jordan Seminar.\n\nYou cannot inscribe this record until the seminar is completed.'
       );
       return;
     }
@@ -478,12 +675,12 @@ const BaptismPage = () => {
 
     if (age >= 7) {
       const proceed = window.confirm(
-        "⚠️ ALERT: Child is over 7 years old.\n\nCanon Law requires 'Rite of Christian Initiation for Children' (RCIC) catechesis, not just infant baptism.\n\nDo you want to proceed anyway?"
+        "ALERT: Child is over 7 years old.\n\nCanon Law requires 'Rite of Christian Initiation for Children' (RCIC) catechesis, not just infant baptism.\n\nDo you want to proceed anyway?"
       );
       if (!proceed) return;
     }
 
-    window.alert('✅ SUCCESS: Record Inscribed into the Book of Baptism.\n\nRedirecting to Registry...');
+    window.alert('SUCCESS: Record Inscribed into the Book of Baptism.\n\nRedirecting to Registry...');
   };
 
   const handleNewApplication = () => {
@@ -497,16 +694,10 @@ const BaptismPage = () => {
   return (
     <div className="page page-shell baptism-page">
       <Sidebar
-        brand="THE ROMAN CATHOLIC CHURCH\nESPOUSAL OF MARY AND JOSEPH MISSION STATION"
-        items={[
-          { label: 'Dashboard', icon: '📊', route: 'dashboard' },
-          { label: 'Registry Books', icon: '📖', route: 'registry' },
-          { label: 'Baptisms', icon: '💧', route: 'baptism', active: true },
-          { label: 'Marriages', icon: '💍', route: 'marriage' },
-          { label: 'Forms', icon: '🧾', route: 'forms' },
-          { label: 'Mass Intentions', icon: '🙏', route: null, disabled: true },
-          { label: 'Settings', icon: '⚙️', route: null, disabled: true }
-        ]}
+        brand={BRAND_LONG}
+        items={buildSidebarItems('baptism')}
+        onNavigate={onNavigate}
+        onLogout={() => onNavigate('login')}
       />
 
       <div className="main-content">
@@ -614,8 +805,11 @@ const BaptismPage = () => {
             </div>
 
             <div className="action-bar">
-              <button className="btn btn-print" onClick={() => window.alert('Generating PDF Certificate...')}>🖨️ Print Certificate</button>
-              <button className="btn btn-primary" onClick={handleSave}>💾 Inscribe in Registry</button>
+              <button className="btn btn-print" onClick={() => window.alert('Generating PDF Certificate...')}>
+                <Icon name="print" size={16} className="btn-icon" />
+                Print Certificate
+              </button>
+              <button className="btn btn-primary" onClick={handleSave}>Inscribe in Registry</button>
             </div>
           </div>
         </div>
@@ -636,27 +830,21 @@ const MarriagePage = ({ onNavigate }) => {
     if (!bannsChecked) {
       setShowBannsAlert(true);
       window.alert(
-        '⛔ CANONICAL STOP:\n\nPlease confirm that Marriage Banns have been posted for 3 consecutive Sundays.'
+        'CANONICAL STOP:\n\nPlease confirm that Marriage Banns have been posted for 3 consecutive Sundays.'
       );
       return;
     }
     setShowBannsAlert(false);
-    window.alert('✅ RECORD SEALED: \n\nInvestigation complete. Generating Marriage Contract...');
+    window.alert('RECORD SEALED: \n\nInvestigation complete. Generating Marriage Contract...');
   };
 
   return (
     <div className="page page-shell marriage-page">
       <Sidebar
-        brand="THE ROMAN CATHOLIC CHURCH\nESPOUSAL OF MARY AND JOSEPH MISSION STATION"
-        items={[
-          { label: 'Dashboard', icon: '📊', route: 'dashboard' },
-          { label: 'Registry Books', icon: '📖', route: 'registry' },
-          { label: 'Baptisms', icon: '💧', route: 'baptism' },
-          { label: 'Marriages', icon: '💍', route: 'marriage', active: true },
-          { label: 'Forms', icon: '🧾', route: 'forms' },
-          { label: 'Mass Intentions', icon: '🙏', route: null, disabled: true },
-          { label: 'Settings', icon: '⚙️', route: null, disabled: true }
-        ]}
+        brand={BRAND_LONG}
+        items={buildSidebarItems('marriage')}
+        onNavigate={onNavigate}
+        onLogout={() => onNavigate('login')}
       />
 
       <div className="main-content">
@@ -673,11 +861,11 @@ const MarriagePage = ({ onNavigate }) => {
             <div className="queue-title">Pending Nuptials</div>
             <div className="couple-item active" onClick={() => onNavigate('marriage_details')}>
               <div className="couple-names">Miguel Tan & Sarah Lee</div>
-              <div className="wedding-date">📅 Dec 18, 2023 (Pending Banns)</div>
+              <div className="wedding-date">Dec 18, 2023 (Pending Banns)</div>
             </div>
             <div className="couple-item">
               <div className="couple-names">Roberto Gomez & Julia Sy</div>
-              <div className="wedding-date">📅 Jan 05, 2024 (Interview)</div>
+              <div className="wedding-date">Jan 05, 2024 (Interview)</div>
             </div>
           </div>
 
@@ -687,7 +875,7 @@ const MarriagePage = ({ onNavigate }) => {
             <div className="couple-comparison-grid">
               <div className="groom-column">
                 <div className="section-header">
-                  <span>🤵 The Groom (Sponsus)</span>
+                  <span>The Groom (Sponsus)</span>
                 </div>
                 <div className="input-group">
                   <label>Full Name</label>
@@ -719,7 +907,7 @@ const MarriagePage = ({ onNavigate }) => {
 
               <div className="bride-column">
                 <div className="section-header">
-                  <span>👰 The Bride (Sponsa)</span>
+                  <span>The Bride (Sponsa)</span>
                 </div>
                 <div className="input-group">
                   <label>Full Name</label>
@@ -750,7 +938,7 @@ const MarriagePage = ({ onNavigate }) => {
 
             <div className="requirements-section">
               <div className="section-header no-border">
-                <span>🛡️ Canonical Impediment Check (Canon 1055-1165)</span>
+                <span>Canonical Impediment Check (Canon 1055-1165)</span>
               </div>
 
               <div className="requirements-grid">
@@ -786,17 +974,17 @@ const MarriagePage = ({ onNavigate }) => {
 
               {disparity && (
                 <div id="disparity-warning" className="alert-box">
-                  <strong className="alert-title">⚠️ IMPEDIMENT ALERT: Mixed Marriage / Disparity of Cult</strong>
+                  <strong className="alert-title">IMPEDIMENT ALERT: Mixed Marriage / Disparity of Cult</strong>
                   <p className="alert-text-small">
                     The system detects that one party is not Catholic. You must obtain a <strong>Dispensation</strong> from the Bishop before proceeding.
                   </p>
-                  <button className="btn-outline">📄 Generate Dispensation Letter</button>
+                  <button className="btn-outline">Generate Dispensation Letter</button>
                 </div>
               )}
 
               {showBannsAlert && (
                 <div id="banns-alert" className="alert-box warning">
-                  <strong className="alert-title gold">⚠️ ACTION REQUIRED: Marriage Banns</strong>
+                  <strong className="alert-title gold">ACTION REQUIRED: Marriage Banns</strong>
                   <p className="alert-text-small">
                     You cannot seal this record until the 3-week publication period is complete.
                   </p>
@@ -805,7 +993,10 @@ const MarriagePage = ({ onNavigate }) => {
             </div>
 
             <div className="action-row">
-              <button className="btn btn-outline">🖨️ Print Banns</button>
+              <button className="btn btn-outline">
+                <Icon name="print" size={16} className="btn-icon" />
+                Print Banns
+              </button>
               <button className="btn btn-gold" onClick={validateMarriage}>Verify & Seal Record</button>
             </div>
           </div>
@@ -814,31 +1005,25 @@ const MarriagePage = ({ onNavigate }) => {
     </div>
   );
 };
-const MarriageDetailsPage = () => (
+const MarriageDetailsPage = ({ onNavigate }) => (
   <div className="page page-shell marriage-detail-page">
     <Sidebar
-      brand="THE ROMAN CATHOLIC CHURCH\nESPOUSAL OF MARY AND JOSEPH MISSION STATION"
-      items={[
-        { label: 'Dashboard', icon: '📊', route: 'dashboard' },
-        { label: 'Registry Books', icon: '📖', route: 'registry' },
-        { label: 'Baptisms', icon: '💧', route: 'baptism' },
-        { label: 'Marriages', icon: '💍', route: 'marriage', active: true },
-        { label: 'Forms', icon: '🧾', route: 'forms' },
-        { label: 'Mass Intentions', icon: '🙏', route: null, disabled: true },
-        { label: 'Settings', icon: '⚙️', route: null, disabled: true }
-      ]}
+      brand={BRAND_LONG}
+      items={buildSidebarItems('marriage')}
+      onNavigate={onNavigate}
+      onLogout={() => onNavigate('login')}
     />
 
     <div className="main-content">
-      <a href="#marriage" className="btn-back">← Back to Marriage Queue</a>
+      <a href="#marriage" className="btn-back">? Back to Marriage Queue</a>
 
       <div className="dossier-header">
         <div className="couple-title">
           <h1>Miguel Tan & Sarah Lee</h1>
-          <div className="couple-meta">Reference No: MAT-2023-084 • Date of Marriage: <strong>December 18, 2023</strong></div>
+          <div className="couple-meta">Reference No: MAT-2023-084 - Date of Marriage: <strong>December 18, 2023</strong></div>
         </div>
         <div className="status-badge">
-          <span>✅ Valid & Inscribed</span>
+          <span>Valid & Inscribed</span>
         </div>
       </div>
 
@@ -846,8 +1031,11 @@ const MarriageDetailsPage = () => (
         <div className="left-col">
           <div className="card">
             <div className="card-header">
-              <span>🏛️ Sacramental Registry Data</span>
-              <button className="btn btn-edit">Edit Record</button>
+              <span>Sacramental Registry Data</span>
+              <button className="btn btn-edit">
+                <Icon name="edit" size={16} className="btn-icon" />
+                Edit Record
+              </button>
             </div>
             <div className="card-body">
               <div className="detail-row">
@@ -866,7 +1054,7 @@ const MarriageDetailsPage = () => (
           </div>
 
           <div className="card">
-            <div className="card-header">👥 The Spouses (Sponsus et Sponsa)</div>
+            <div className="card-header">The Spouses (Sponsus et Sponsa)</div>
             <div className="card-body">
               <div className="spouse-grid">
                 <div>
@@ -902,7 +1090,7 @@ const MarriageDetailsPage = () => (
         <div className="right-col">
           <div className="card adnotatio">
             <div className="card-header">
-              <span>🔔 Adnotatio Tracker</span>
+              <span>Adnotatio Tracker</span>
               <span className="card-tag">Canon 535</span>
             </div>
             <div className="card-body">
@@ -913,20 +1101,20 @@ const MarriageDetailsPage = () => (
               <div className="adnotatio-tracker">
                 <strong className="tracker-title">Groom's Parish (San Agustin)</strong>
                 <div className="tracker-step step-success">
-                  <span className="step-icon">📤</span> Sent Notice (Dec 19, 2023)
+                  <span className="step-icon"><Icon name="check" size={14} /></span> Sent Notice (Dec 19, 2023)
                 </div>
                 <div className="tracker-step step-success">
-                  <span className="step-icon">✅</span> Acknowledged (Dec 22, 2023)
+                  <span className="step-icon"><Icon name="pending" size={14} /></span> Acknowledged (Dec 22, 2023)
                 </div>
 
                 <hr />
 
                 <strong className="tracker-title">Bride's Parish (Manila Cath.)</strong>
                 <div className="tracker-step step-success">
-                  <span className="step-icon">📤</span> Sent Notice (Dec 19, 2023)
+                  <span className="step-icon"><Icon name="check" size={14} /></span> Sent Notice (Dec 19, 2023)
                 </div>
                 <div className="tracker-step step-pending">
-                  <span className="step-icon">⏳</span> <strong>Waiting for Reply...</strong>
+                  <span className="step-icon"><Icon name="pending" size={14} /></span> <strong>Waiting for Reply...</strong>
                 </div>
                 <button className="btn resend">Resend Notification</button>
               </div>
@@ -951,8 +1139,14 @@ const MarriageDetailsPage = () => (
 
           <div className="card">
             <div className="card-body">
-              <button className="btn btn-print full">🖨️ Print Marriage Contract</button>
-              <button className="btn btn-print outline full">🖨️ Print Canonical Certificate</button>
+              <button className="btn btn-print full">
+                <Icon name="print" size={16} className="btn-icon" />
+                Print Marriage Contract
+              </button>
+              <button className="btn btn-print outline full">
+                <Icon name="print" size={16} className="btn-icon" />
+                Print Canonical Certificate
+              </button>
             </div>
           </div>
         </div>
@@ -969,23 +1163,17 @@ const formOptions = [
   { value: 'request', label: 'Request Slip' }
 ];
 
-const FormsPage = () => {
+const FormsPage = ({ onNavigate }) => {
   const [selectedForm, setSelectedForm] = useState('funeral');
   const [resetKey, setResetKey] = useState(0);
 
   return (
     <div className="page page-shell forms-page">
       <Sidebar
-        brand="THE ROMAN CATHOLIC CHURCH\nESPOUSAL OF MARY AND JOSEPH MISSION STATION"
-        items={[
-          { label: 'Dashboard', icon: '📊', route: 'dashboard' },
-          { label: 'Registry Books', icon: '📖', route: 'registry' },
-          { label: 'Baptisms', icon: '💧', route: 'baptism' },
-          { label: 'Marriages', icon: '💍', route: 'marriage' },
-          { label: 'Forms', icon: '🧾', route: 'forms', active: true },
-          { label: 'Mass Intentions', icon: '🙏', route: null, disabled: true },
-          { label: 'Settings', icon: '⚙️', route: null, disabled: true }
-        ]}
+        brand={BRAND_LONG}
+        items={buildSidebarItems('forms')}
+        onNavigate={onNavigate}
+        onLogout={() => onNavigate('login')}
       />
 
       <div className="main-content">
@@ -1000,7 +1188,10 @@ const FormsPage = () => {
                 <option key={option.value} value={option.value}>{option.label}</option>
               ))}
             </select>
-            <button className="btn btn-print" onClick={() => window.print()}>Print Form</button>
+            <button className="btn btn-print" onClick={() => window.print()}>
+              <Icon name="print" size={16} className="btn-icon" />
+              Print Form
+            </button>
             <button className="btn btn-outline" onClick={() => setResetKey((value) => value + 1)}>Clear Fields</button>
           </div>
         </div>
@@ -1021,14 +1212,14 @@ const FormsPage = () => {
 
 const FormHeader = ({ title, note }) => (
   <div className="form-header">
-    <div className="form-logo">⛪</div>
+    <div className="form-logo"><Icon name="church" size={28} /></div>
     <div className="form-header-text">
       <div className="form-church">THE ROMAN CATHOLIC CHURCH</div>
       <div className="form-parish-name">ESPOUSAL OF MARY AND JOSEPH MISSION STATION</div>
       <div className="form-location">CANIMANGO, CULION, PALAWAN</div>
       <div className="form-title">{title}</div>
     </div>
-    <div className="form-seal">✠</div>
+    <div className="form-seal"><Icon name="seal" size={28} /></div>
     {note && <div className="form-note">{note}</div>}
   </div>
 );
@@ -1797,3 +1988,9 @@ const RequestSlipForm = () => (
 );
 
 export default App;
+
+
+
+
+
+

@@ -11,6 +11,10 @@
     "lint": "npm run lint --workspace server && npm run lint --workspace client"
   },
   "devDependencies": {
-    "concurrently": "^9.0.0"
+    "concurrently": "^9.0.0",
+    "prisma": "^7.3.0"
+  },
+  "dependencies": {
+    "@prisma/client": "^7.3.0"
   }
 }
