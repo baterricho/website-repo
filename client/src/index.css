@@ -1761,6 +1761,11 @@ button:disabled,
   .resend {
     transition: none;
   }
+
+  .reveal,
+  .availability-dot {
+    animation: none;
+  }
 }
 
 @media print {
@@ -1800,3 +1805,4 @@ button:disabled,
     border-bottom: 1px solid #000;
   }
 }
+
